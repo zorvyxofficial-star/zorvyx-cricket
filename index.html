@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ZORVYX — Beyond the Game. Discover cricket insights, player battles and a new fan experience.">
+<title>ZORVYX | Beyond the Game</title>
+
+<style>
+:root {
+  --bg: #07111f;
+  --panel: #101e30;
+  --cyan: #27d9e8;
+  --white: #f5f8fc;
+  --muted: #9aacc0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  line-height: 1.6;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 8%;
+  border-bottom: 1px solid #203047;
+  position: sticky;
+  top: 0;
+  background: rgba(7,17,31,.96);
+  z-index: 10;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span { color: var(--cyan); }
+
+nav { display: flex; gap: 25px; }
+
+nav a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover { color: var(--cyan); }
+
+.hero {
+  min-height: 570px;
+  padding: 110px 8% 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 80% 35%, #123e55 0%, transparent 42%),
+    linear-gradient(120deg, #07111f, #0b1c30);
+}
+
+.eyebrow {
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 6vw, 70px);
+  line-height: 1.12;
+  max-width: 850px;
+  margin-bottom: 22px;
+}
+
+.hero h1 span { color: var(--cyan); }
+
+.hero p {
+  color: var(--muted);
+  max-width: 570px;
+  font-size: 17px;
+  margin-bottom: 32px;
+}
+
+.btn {
+  display: inline-block;
+  background: var(--cyan);
+  color: #06111d;
+  padding: 14px 24px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: bold;
+  width: fit-content;
+}
+
+section { padding: 75px 8%; }
+
+.section-label {
+  color: var(--cyan);
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+
+.section-description {
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid #20354c;
+  padding: 28px;
+  border-radius: 12px;
+}
+
+.card .emoji { font-size: 32px; }
+
+.card h3 {
+  margin: 16px 0 8px;
+  font-size: 20px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.battle {
+  background: #0b1929;
+}
+
+.battle-box {
+  background: var(--panel);
+  border: 1px solid #25445c;
+  border-radius: 14px;
+  padding: 30px;
+  max-width: 750px;
+}
+
+.battle-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin: 24px 0;
+}
+
+select {
+  width: 100%;
+  padding: 14px;
+  background: #07111f;
+  color: white;
+  border: 1px solid #35516b;
+  border-radius: 7px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+.battle-result {
+  margin-top: 20px;
+  padding: 18px;
+  background: #07111f;
+  border-radius: 8px;
+  color: var(--muted);
+  display: none;
+}
+
+.about {
+  background: #0a1726;
+}
+
+footer {
+  padding: 35px 8%;
+  border-top: 1px solid #203047;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+footer strong { color: var(--cyan); }
+
+@media (max-width: 700px) {
+  header { padding: 16px 5%; }
+  nav { gap: 12px; }
+  nav a { font-size: 12px; }
+  .hero { padding: 85px 6%; min-height: 500px; }
+  section { padding: 60px 6%; }
+  .cards { grid-template-columns: 1fr; }
+  .battle-controls { grid-template-columns: 1fr; }
+  .section-title { font-size: 28px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ZORVYX<span>.</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#features">Explore</a>
+    <a href="#battle">Player Battle</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+  <div class="eyebrow">SPORTS · TECHNOLOGY · AI</div>
+  <h1>CRICKET IS MORE THAN A GAME.<br>
+  <span>IT'S AN EXPERIENCE.</span></h1>
+  <p>
+    Discover cricket from a different perspective.
+    Explore player comparisons, intelligent insights
+    and experiences built for passionate fans.
+  </p>
+  <a class="btn" href="#battle">Explore Player Battle →</a>
+</section>
+
+<section id="features">
+  <div class="section-label">DISCOVER ZORVYX</div>
+  <h2 class="section-title">Beyond the Scoreboard.</h2>
+  <p class="section-description">
+    A new way to explore, understand and experience cricket.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="emoji">⚔️</div>
+      <h3>Player Battle</h3>
+      <p>Compare players and explore their performances side by side.</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🧠</div>
+      <h3>AI Cricket Insights</h3>
+      <p>Discover meaningful patterns and cricket analysis.</p>
+    </div>
+
+    <div class="card">
+      <div class="emoji">🏆</div>
+      <h3>Fan Experience</h3>
+      <p>Enjoy interactive cricket experiences and challenges.</p>
+    </div>
+  </div>
+</section>
+
+<section class="battle" id="battle">
+  <div class="section-label">COMPARE THE GREATS</div>
+  <h2 class="section-title">PLAYER BATTLE</h2>
+  <p class="section-description">
+    Choose two players to start a comparison.
+  </p>
+
+  <div class="battle-box">
+    <h3>Who would you choose?</h3>
+
+    <div class="battle-controls">
+      <select id="playerA">
+        <option value="Smriti Mandhana">Smriti Mandhana</option>
+        <option value="Harmanpreet Kaur">Harmanpreet Kaur</option>
+        <option value="Meg Lanning">Meg Lanning</option>
+        <option value="Ellyse Perry">Ellyse Perry</option>
+        <option value="Ashleigh Gardner">Ashleigh Gardner</option>
+      </select>
+
+      <select id="playerB">
+        <option value="Harmanpreet Kaur">Harmanpreet Kaur</option>
+        <option value="Smriti Mandhana">Smriti Mandhana</option>
+        <option value="Meg Lanning">Meg Lanning</option>
+        <option value="Ellyse Perry">Ellyse Perry</option>
+        <option value="Ashleigh Gardner">Ashleigh Gardner</option>
+      </select>
+    </div>
+
+    <button class="btn" onclick="comparePlayers()">
+      Compare Players →
+    </button>
+
+    <div class="battle-result" id="result"></div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="section-label">OUR VISION</div>
+  <h2 class="section-title">BEYOND THE GAME.</h2>
+  <p class="section-description">
+    ZORVYX is an independent sports technology initiative
+    exploring the possibilities of AI, data and interactive
+    experiences to bring fans closer to the game.
+  </p>
+  <p style="color:var(--cyan);font-weight:bold;">
+    SPORTS · TECHNOLOGY · AI
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>ZORVYX</strong> — BEYOND THE GAME.</p>
+  <p>© 2026 ZORVYX. All rights reserved.</p>
+  <p>Independent project. Not affiliated with the IPL, WPL or BCCI.</p>
+  <p>Player comparison functionality is a demonstration; verified statistics are not yet connected.</p>
+</footer>
+
+<script>
+function comparePlayers() {
+  const a = document.getElementById("playerA").value;
+  const b = document.getElementById("playerB").value;
+  const result = document.getElementById("result");
+
+  result.style.display = "block";
+
+  if (a === b) {
+    result.textContent = "Please select two different players.";
+    return;
+  }
+
+  result.innerHTML =
+    "<strong style='color:#27d9e8'>" +
+    a + " VS " + b +
+    "</strong><br><br>" +
+    "Your player battle is ready! Verified performance data " +
+    "will be added in a future update.";
+}
+</script>
+
+</body>
+</html>
