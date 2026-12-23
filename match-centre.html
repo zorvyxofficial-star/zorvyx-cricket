@@ -139,22 +139,192 @@ a.back{color:#26c6e8;text-decoration:none}
  <p style="margin-top:12px"><a class="back" href="index.html">← Back to ZORVYX Home</a></p>
 </footer>
 
+
 <script>
-const leagues={
- BBL:{title:"Big Bash League (BBL)",description:"Australian domestic T20 cricket."},
- IPL:{title:"Indian Premier League (IPL)",description:"Indian franchise T20 cricket."},
- WPL:{title:"Women's Premier League (WPL)",description:"Women's franchise T20 cricket."}
+let bblData = null;
+
+const leagues = {
+  BBL: {
+    title: "Big Bash League (BBL)",
+    description: "Australian domestic T20 cricket."
+  },
+  IPL: {
+    title: "Indian Premier League (IPL)",
+    description: "Indian franchise T20 cricket."
+  },
+  WPL: {
+    title: "Women's Premier League (WPL)",
+    description: "Women's franchise T20 cricket."
+  }
 };
-function chooseLeague(key,button){
- document.querySelectorAll(".tournament").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- document.getElementById("leagueTitle").textContent=leagues[key].title;
- document.getElementById("leagueDescription").textContent=leagues[key].description;
+
+function chooseLeague(key, button) {
+  document.querySelectorAll(".tournament")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+
+  document.getElementById("leagueTitle").textContent =
+    leagues[key].title;
+
+  document.getElementById("leagueDescription").textContent =
+    leagues[key].description;
+
+  if (key === "BBL" && bblData) {
+    renderBBL();
+  } else if (key !== "BBL") {
+    document.getElementById("bblLiveData").innerHTML =
+      "<div class='notice'>IPL and WPL data has not been connected yet. We will add their datasets to this same system.</div>";
+  }
 }
-function vote(team){
- document.getElementById("pollResult").textContent=
- "Your demo selection: "+team+". Shared voting will be enabled when we connect a poll database.";
+
+function renderBBL() {
+  const matches = [...bblData.matches]
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const teams = Object.entries(bblData.teams)
+    .sort((a, b) => b[1].won - a[1].won);
+
+  const players = Object.entries(bblData.players);
+
+  const topBatters = [...players]
+    .sort((a, b) => b[1].runs - a[1].runs)
+    .slice(0, 8);
+
+  const topBowlers = [...players]
+    .sort((a, b) => b[1].wickets - a[1].wickets)
+    .filter(p => p[1].wickets > 0)
+    .slice(0, 8);
+
+  const venues = Object.entries(bblData.venues)
+    .sort((a, b) => b[1].matches - a[1].matches);
+
+  const recentMatches = matches.slice(0, 8);
+
+  document.getElementById("bblLiveData").innerHTML = `
+    <section class="panel">
+      <div class="status">CONNECTED HISTORICAL DATA</div>
+      <h2>BBL Data Centre</h2>
+      <p class="muted">
+        ${bblData.match_count} historical matches available.
+        Data source: Cricsheet.
+      </p>
+      <div class="notice">
+        Historical dataset only. This is not a live-score feed.
+      </div>
+    </section>
+
+    <h2 class="section-title">Recent match results</h2>
+    <div class="grid">
+      ${recentMatches.map(m => `
+        <div class="data-box">
+          <div class="status">${m.date} · ${m.season}</div>
+          <h3>${m.teams.join(" vs ")}</h3>
+          ${(m.innings || []).map(i => `
+            <p>${i.team}: ${i.runs}/${i.wickets}</p>
+          `).join("")}
+          <p style="margin-top:8px;color:#26c6e8">
+            Winner: ${m.winner || "No result"}
+          </p>
+          <p>Venue: ${m.venue || "Not available"}</p>
+        </div>
+      `).join("")}
+    </div>
+
+    <h2 class="section-title" style="margin-top:30px">
+      Historical team records
+    </h2>
+    <div class="grid">
+      ${teams.map(([name, t]) => `
+        <div class="data-box">
+          <h3>${name}</h3>
+          <p>Matches: ${t.played}</p>
+          <p>Wins: ${t.won} · Losses: ${t.lost}</p>
+          <p>No results: ${t.no_result}</p>
+        </div>
+      `).join("")}
+    </div>
+
+    <h2 class="section-title" style="margin-top:30px">
+      Top historical run scorers
+    </h2>
+    <div class="panel">
+      ${topBatters.map(([name, p], index) => `
+        <div class="team-row">
+          <span>${index + 1}. ${name}</span>
+          <strong>${p.runs} runs</strong>
+        </div>
+      `).join("")}
+    </div>
+
+    <h2 class="section-title">Top historical wicket takers</h2>
+    <div class="panel">
+      ${topBowlers.map(([name, p], index) => `
+        <div class="team-row">
+          <span>${index + 1}. ${name}</span>
+          <strong>${p.wickets} wickets</strong>
+        </div>
+      `).join("")}
+    </div>
+
+    <h2 class="section-title">Venue intelligence</h2>
+    <div class="grid">
+      ${venues.slice(0, 10).map(([name, v]) => `
+        <div class="data-box">
+          <h3>${name}</h3>
+          <p>Matches: ${v.matches}</p>
+          <p>Average first-innings score:
+            <strong>${v.average_first_innings_score}</strong>
+          </p>
+          <p>Bat first wins: ${v.bat_first_wins}</p>
+          <p>Chasing wins: ${v.chase_wins}</p>
+        </div>
+      `).join("")}
+    </div>
+    <p class="muted" style="margin-top:20px">
+      Historical statistics are descriptive, not predictions.
+      Player totals are aggregate dataset records.
+    </p>
+  `;
 }
+
+function vote(team) {
+  document.getElementById("pollResult").textContent =
+    "Your demo selection: " + team +
+    ". Shared voting is not connected yet.";
+}
+
+async function loadBBLData() {
+  const container = document.createElement("div");
+  container.id = "bblLiveData";
+
+  const intelligenceHeading = [...document.querySelectorAll("main h2")]
+    .find(h => h.textContent.trim() === "Match intelligence");
+
+  intelligenceHeading.before(container);
+
+  try {
+    const response = await fetch("./bbl-data.json");
+
+    if (!response.ok) {
+      throw new Error("Data file could not be loaded");
+    }
+
+    bblData = await response.json();
+    renderBBL();
+
+  } catch (error) {
+    container.innerHTML = `
+      <div class="notice">
+        BBL data could not be loaded. Please check the data file and deployment.
+      </div>
+    `;
+    console.error(error);
+  }
+}
+
+loadBBLData();
 </script>
+
 </body>
 </html>
