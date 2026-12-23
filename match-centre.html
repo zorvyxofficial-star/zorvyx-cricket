@@ -286,7 +286,45 @@ function renderBBL() {
       Player totals are aggregate dataset records.
     </p>
   `;
+renderPlayerRankings();
 }
+
+ 
+function renderPlayerRankings() {
+  const players = Object.entries(bblData.players);
+
+  const batters = [...players]
+    .sort((a, b) => b[1].runs - a[1].runs)
+    .slice(0, 10);
+
+  const bowlers = [...players]
+    .filter(p => p[1].wickets > 0)
+    .sort((a, b) => b[1].wickets - a[1].wickets)
+    .slice(0, 10);
+
+  const section = document.createElement("section");
+  section.className = "panel";
+  section.innerHTML = `
+    <h2>BBL Player Performance Centre</h2>
+    <h3>Top 10 run scorers</h3>
+    ${batters.map(([name, p], i) => `
+      <div class="team-row">
+        <span>${i + 1}. ${name}</span>
+        <strong>${p.runs} runs</strong>
+      </div>
+    `).join("")}
+    <h3 style="margin-top:24px">Top 10 wicket takers</h3>
+    ${bowlers.map(([name, p], i) => `
+      <div class="team-row">
+        <span>${i + 1}. ${name}</span>
+        <strong>${p.wickets} wickets</strong>
+      </div>
+    `).join("")}
+  `;
+
+  document.getElementById("bblLiveData").appendChild(section);
+}
+
 
 function vote(team) {
   document.getElementById("pollResult").textContent =
