@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZORVYX | Brand Intelligence</title>
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#101f33;
+  --border:#263a52;
+  --cyan:#28cfff;
+  --text:#edf5ff;
+  --muted:#91a5bd;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:25px 6%;border-bottom:1px solid var(--border);
+  background:#091626;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.tagline{color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:5px}
+nav{margin-top:20px;display:flex;gap:20px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:13px}
+nav a:hover{color:var(--cyan)}
+main{max-width:1200px;margin:auto;padding:30px 20px}
+.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:32px;margin:10px 0}
+.muted{color:var(--muted);line-height:1.6;font-size:13px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:14px;margin:25px 0;
+}
+.card,.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:19px;
+}
+.metric{font-size:29px;font-weight:bold;color:var(--cyan)}
+.metric-label{font-size:12px;color:var(--muted);margin-top:6px}
+.filters{
+ display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;
+}
+input,select{
+ background:#0a1727;color:var(--text);
+ border:1px solid var(--border);padding:12px;
+ border-radius:7px;min-width:160px;
+}
+input{flex:1}
+button{
+ background:var(--cyan);color:#06111e;border:0;
+ padding:12px 18px;border-radius:7px;font-weight:bold;
+ cursor:pointer;
+}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{
+ text-align:left;padding:14px 12px;
+ border-bottom:1px solid var(--border);font-size:12px;
+}
+th{color:var(--cyan);font-size:11px;text-transform:uppercase}
+td{color:#dce8f5}
+.table-wrap{overflow-x:auto}
+.status{
+ display:inline-block;padding:5px 8px;border-radius:5px;
+ background:#173c36;color:#70e5b0;font-size:10px;
+}
+.status.pending{background:#40351d;color:#f5d17c}
+.brand{font-weight:bold;color:white}
+.source{color:var(--cyan);text-decoration:none}
+.source:hover{text-decoration:underline}
+.section-title{margin-top:35px;font-size:20px}
+.notice{
+ border:1px solid var(--border);background:#0c1b2d;
+ padding:15px;border-radius:9px;margin:20px 0;
+ color:var(--muted);font-size:12px;line-height:1.7;
+}
+footer{
+ border-top:1px solid var(--border);padding:25px 6%;
+ color:var(--muted);font-size:11px;text-align:center;
+}
+@media(max-width:600px){
+ h1{font-size:25px}
+ main{padding:22px 14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ZORVYX<span>.</span></div>
+  <div class="tagline">SPORTS · TECHNOLOGY · AI</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="match-centre.html">Match Centre</a>
+    <a href="academy.html">Academy</a>
+    <a href="brand-intelligence.html">Brand Intelligence</a>
+  </nav>
+</header>
+
+<main>
+  <div class="eyebrow">ZORVYX ORIGINAL ANALYTICS</div>
+  <h1>Brand Intelligence</h1>
+  <p class="muted">
+    Discover and research sponsorship partnerships,
+    brand placements and commercial relationships
+    across professional cricket.
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="metric" id="brandCount">—</div>
+      <div class="metric-label">Unique brands recorded</div>
+    </div>
+    <div class="card">
+      <div class="metric" id="recordCount">—</div>
+      <div class="metric-label">Research records</div>
+    </div>
+    <div class="card">
+      <div class="metric">1</div>
+      <div class="metric-label">League database active · BBL</div>
+    </div>
+    <div class="card">
+      <div class="metric" id="verifiedCount">—</div>
+      <div class="metric-label">Verified relationships</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="eyebrow">BBL RESEARCH DATABASE</div>
+    <h2>Big Bash League</h2>
+    <p class="muted">
+      Historical sponsorship and commercial partnership research.
+      BBL|15 is our initial historical coverage.
+    </p>
+
+    <div class="filters">
+      <input id="searchBrand" placeholder="Search brand, team or category...">
+      <select id="seasonFilter">
+        <option value="all">All seasons</option>
+      </select>
+      <select id="categoryFilter">
+        <option value="all">All categories</option>
+      </select>
+      <button onclick="resetFilters()">Reset</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Brand</th>
+            <th>Season</th>
+            <th>Team / Scope</th>
+            <th>Category</th>
+            <th>Partnership</th>
+            <th>Verification</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody id="brandRows">
+          <tr><td colspan="7">Loading BBL brand database...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" id="resultCount"></p>
+  </div>
+
+  <h2 class="section-title">Our measurement framework</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="eyebrow">01 · SPONSORSHIP</div>
+      <h3>Partnership Tracking</h3>
+      <p class="muted">League partners, team sponsors and kit suppliers.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">02 · VISIBILITY</div>
+      <h3>Brand Exposure</h3>
+      <p class="muted">Logo appearances, screen duration and placement.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">03 · COMPETITION</div>
+      <h3>Share of Voice</h3>
+      <p class="muted">Compare verified brand visibility across competitors.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">04 · VALUATION</div>
+      <h3>Media Valuation</h3>
+      <p class="muted">Develop evidence-based sponsorship valuation models.</p>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>Research transparency:</strong>
+    A verified partnership does not automatically mean a
+    measured broadcast appearance. Screen time, audience reach,
+    visibility share and media valuation will only be displayed
+    when supported by appropriate evidence and methodology.
+    Historical records are subject to source verification.
+  </div>
+</main>
+
+<footer>
+  ZORVYX · BEYOND THE GAME.<br>
+  Sports Intelligence & Sponsorship Analytics
+</footer>
+
+<script>
+let brandRecords = [];
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (ch === '"' && quoted && text[i + 1] === '"') {
+      cell += '"';
+      i++;
+    } else if (ch === '"') {
+      quoted = !quoted;
+    } else if (ch === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  if (row.some(value => value.trim() !== "")) rows.push(row);
+
+  const headers = rows.shift();
+  return rows.map(values =>
+    Object.fromEntries(headers.map((header, i) =>
+      [header, values[i] || ""]
+    ))
+  );
+}
+
+async function loadBrandData() {
+  const tbody = document.getElementById("brandRows");
+
+  try {
+    const response = await fetch("./zorvyx_bbl_brand_tracking_starter.csv");
+    if (!response.ok) throw new Error("CSV file not found");
+
+    const csv = await response.text();
+    brandRecords = parseCSV(csv);
+
+    document.getElementById("brandCount").textContent =
+      new Set(brandRecords.map(r => r.brand)).size;
+
+    document.getElementById("recordCount").textContent =
+      brandRecords.length;
+
+    document.getElementById("verifiedCount").textContent =
+      brandRecords.filter(r =>
+        r.verification_status.toLowerCase().startsWith("verified")
+      ).length;
+
+    populateFilters();
+    renderBrands();
+
+  } catch (error) {
+    console.error(error);
+    tbody.innerHTML = `
+      <tr><td colspan="7">
+        Database could not be loaded. Check that the CSV file
+        is uploaded to the repository root.
+      </td></tr>`;
+  }
+}
+
+function populateFilters() {
+  const seasons = [...new Set(brandRecords.map(r => r.season))].sort();
+  const categories = [...new Set(brandRecords.map(r => r.sponsor_category))].sort();
+
+  document.getElementById("seasonFilter").innerHTML =
+    '<option value="all">All seasons</option>' +
+    seasons.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+
+  document.getElementById("categoryFilter").innerHTML =
+    '<option value="all">All categories</option>' +
+    categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+
+function renderBrands() {
+  const search = document.getElementById("searchBrand").value.toLowerCase();
+  const season = document.getElementById("seasonFilter").value;
+  const category = document.getElementById("categoryFilter").value;
+
+  const filtered = brandRecords.filter(r => {
+    const matchesSearch = [
+      r.brand, r.team, r.sponsor_category,
+      r.partnership_or_placement, r.asset_location
+    ].join(" ").toLowerCase().includes(search);
+
+    return matchesSearch &&
+      (season === "all" || r.season === season) &&
+      (category === "all" || r.sponsor_category === category);
+  });
+
+  document.getElementById("resultCount").textContent =
+    `Showing ${filtered.length} of ${brandRecords.length} records`;
+
+  document.getElementById("brandRows").innerHTML =
+    filtered.map(r => {
+      const verified = r.verification_status.toLowerCase().startsWith("verified");
+      return `
+        <tr>
+          <td class="brand">${escapeHTML(r.brand)}</td>
+          <td>${escapeHTML(r.season)}</td>
+          <td>${escapeHTML(r.team)}</td>
+          <td>${escapeHTML(r.sponsor_category)}</td>
+          <td>${escapeHTML(r.partnership_or_placement)}</td>
+          <td><span class="status ${verified ? "" : "pending"}">
+            ${escapeHTML(r.verification_status)}
+          </span></td>
+          <td><a class="source" href="${escapeHTML(r.source_url)}"
+            target="_blank" rel="noopener noreferrer">View source ↗</a></td>
+        </tr>`;
+    }).join("") ||
+    '<tr><td colspan="7">No matching records found.</td></tr>';
+}
+
+function resetFilters() {
+  document.getElementById("searchBrand").value = "";
+  document.getElementById("seasonFilter").value = "all";
+  document.getElementById("categoryFilter").value = "all";
+  renderBrands();
+}
+
+document.getElementById("searchBrand").addEventListener("input", renderBrands);
+document.getElementById("seasonFilter").addEventListener("change", renderBrands);
+document.getElementById("categoryFilter").addEventListener("change", renderBrands);
+
+loadBrandData();
+</script>
+</body>
+</html>
