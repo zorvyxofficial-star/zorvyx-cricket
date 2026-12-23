@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZORVYX | Academy Dashboard</title>
+<style>
+:root {
+  --bg:#08111f;
+  --panel:#142238;
+  --cyan:#20d9ed;
+  --white:#f5f8ff;
+  --muted:#a7b6cb;
+  --border:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--white);
+  font-family:Arial,sans-serif;line-height:1.5;
+}
+.container{width:min(1150px,92%);margin:auto}
+header{
+  background:#0b1728;border-bottom:1px solid var(--border);
+  padding:18px 0;
+}
+.header-row{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.tagline{font-size:10px;letter-spacing:2px;color:var(--cyan)}
+.hero{padding:42px 0 25px}
+.hero h1{font-size:32px}
+.hero p{color:var(--muted);margin-top:7px}
+.section-title{font-size:18px;margin:30px 0 15px}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:15px;
+}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:11px;padding:20px;
+}
+.metric{font-size:12px;color:var(--muted)}
+.value{font-size:30px;font-weight:bold;margin-top:8px}
+.value span{color:var(--cyan)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{
+ padding:12px 8px;text-align:left;
+ border-bottom:1px solid var(--border);font-size:13px;
+}
+th{color:var(--cyan);font-size:11px}
+td{color:#dce6f4}
+select,input{
+ background:#0a1728;color:white;border:1px solid var(--border);
+ border-radius:6px;padding:11px;width:100%;margin:8px 0 14px;
+}
+button{
+ background:var(--cyan);color:#06121e;border:0;
+ border-radius:6px;padding:11px 17px;font-weight:bold;cursor:pointer;
+}
+button:hover{opacity:.85}
+.player-form{max-width:500px}
+.note{color:var(--muted);font-size:11px;margin-top:12px}
+.badge{
+ display:inline-block;color:#f8d98b;background:#55421c;
+ border-radius:5px;padding:4px 8px;font-size:10px;margin-top:10px;
+}
+footer{
+ margin-top:50px;padding:22px 0;border-top:1px solid var(--border);
+ color:var(--muted);font-size:11px;text-align:center;
+}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .two-col{grid-template-columns:1fr}
+ .hero h1{font-size:26px}
+}
+@media(max-width:420px){
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:13px}
+ .value{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="container header-row">
+  <div>
+   <div class="logo">ZORV<span>YX</span></div>
+   <div class="tagline">CRICKET ACADEMY SOLUTIONS</div>
+  </div>
+  <a href="index.html" style="color:#20d9ed;font-size:12px">← MAIN WEBSITE</a>
+ </div>
+</header>
+
+<main class="container">
+ <section class="hero">
+  <div class="tagline">ACADEMY PERFORMANCE CENTRE</div>
+  <h1>Academy Dashboard</h1>
+  <p>A central view of player development and cricket performance.</p>
+  <span class="badge">DEMO VERSION · SAMPLE DATA</span>
+ </section>
+
+ <h2 class="section-title">Academy Overview</h2>
+ <div class="grid">
+  <div class="card">
+   <div class="metric">REGISTERED PLAYERS</div>
+   <div class="value">48</div>
+  </div>
+  <div class="card">
+   <div class="metric">MATCHES RECORDED</div>
+   <div class="value">26</div>
+  </div>
+  <div class="card">
+   <div class="metric">BATTERS</div>
+   <div class="value">28</div>
+  </div>
+  <div class="card">
+   <div class="metric">BOWLERS</div>
+   <div class="value">20</div>
+  </div>
+ </div>
+
+ <h2 class="section-title">Player Performance Overview</h2>
+ <div class="two-col">
+  <div class="card">
+   <h3>Batting Performance</h3>
+   <table>
+    <tr><th>PLAYER</th><th>RUNS</th><th>AVERAGE</th></tr>
+    <tr><td>Arjun</td><td>420</td><td>42.0</td></tr>
+    <tr><td>Rahul</td><td>365</td><td>36.5</td></tr>
+    <tr><td>Kiran</td><td>310</td><td>31.0</td></tr>
+   </table>
+  </div>
+  <div class="card">
+   <h3>Bowling Performance</h3>
+   <table>
+    <tr><th>PLAYER</th><th>WICKETS</th><th>ECONOMY</th></tr>
+    <tr><td>Vijay</td><td>18</td><td>5.8</td></tr>
+    <tr><td>Manoj</td><td>15</td><td>6.1</td></tr>
+    <tr><td>Rohan</td><td>12</td><td>6.4</td></tr>
+   </table>
+  </div>
+ </div>
+
+ <h2 class="section-title">Player Profile Lookup</h2>
+ <div class="card player-form">
+  <label for="player">Select a demo player</label>
+  <select id="player" onchange="showPlayer()">
+   <option value="Arjun">Arjun</option>
+   <option value="Rahul">Rahul</option>
+   <option value="Kiran">Kiran</option>
+   <option value="Vijay">Vijay</option>
+   <option value="Manoj">Manoj</option>
+   <option value="Rohan">Rohan</option>
+  </select>
+  <div id="playerDetails">
+   <h3>Arjun</h3>
+   <p class="note">Demo batting profile · Runs: 420 · Average: 42.0</p>
+  </div>
+ </div>
+
+ <h2 class="section-title">Performance Reports</h2>
+ <div class="card">
+  <h3>Monthly Development Report</h3>
+  <p class="note">
+   A proposed reporting feature for academy coaches to review
+   player development, match performance and training progress.
+  </p>
+  <p class="note">Report generation and real academy records are not connected in this demo.</p>
+ </div>
+
+ <footer>
+  ZORVYX — BEYOND THE GAME.<br><br>
+  Independent sports technology concept · Sample data only
+ </footer>
+</main>
+
+<script>
+const players={
+ Arjun:{type:"Batting",runs:420,average:42.0},
+ Rahul:{type:"Batting",runs:365,average:36.5},
+ Kiran:{type:"Batting",runs:310,average:31.0},
+ Vijay:{type:"Bowling",wickets:18,economy:5.8},
+ Manoj:{type:"Bowling",wickets:15,economy:6.1},
+ Rohan:{type:"Bowling",wickets:12,economy:6.4}
+};
+
+function showPlayer(){
+ const name=document.getElementById("player").value;
+ const p=players[name];
+ let details="";
+ if(p.type==="Batting"){
+  details=`<p class="note">Demo batting profile · Runs: ${p.runs} · Average: ${p.average}</p>`;
+ }else{
+  details=`<p class="note">Demo bowling profile · Wickets: ${p.wickets} · Economy: ${p.economy}</p>`;
+ }
+ document.getElementById("playerDetails").innerHTML=
+  `<h3>${name}</h3>${details}`;
+}
+</script>
+</body>
+</html>
