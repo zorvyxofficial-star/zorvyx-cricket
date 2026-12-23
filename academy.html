@@ -220,7 +220,28 @@ footer{
   <p class="note">Report generation and real academy records are not connected in this demo.</p>
  </div>
 
- <footer>
+
+<section class="card" style="margin-top:25px;" id="playerReport">
+  <h2>Player Performance Report</h2>
+  <p class="note">Generate an individual player report using demonstration data.</p>
+
+  <label for="reportPlayer">Select Player</label>
+  <select id="reportPlayer" onchange="generatePlayerReport()">
+    <option>Arjun</option>
+    <option>Rahul</option>
+    <option>Kiran</option>
+    <option>Vijay</option>
+    <option>Manoj</option>
+    <option>Rohan</option>
+  </select>
+
+  <div id="reportContent"></div>
+
+  <button onclick="window.print()">PRINT / SAVE AS PDF</button>
+  <p class="note">Demonstration figures only — not actual academy records.</p>
+</section>
+
+  <footer>
   ZORVYX — BEYOND THE GAME.<br><br>
   Independent sports technology concept · Sample data only
  </footer>
@@ -287,6 +308,39 @@ function compareAcademyPlayers(){
 
   document.getElementById("comparisonResult").style.display="block";
 }
+  
+function generatePlayerReport(){
+  const name = document.getElementById("reportPlayer").value;
+
+  const stats = {
+    Arjun:{role:"Batter",matches:12,runs:420,average:42,strike:128,wickets:2},
+    Rahul:{role:"Batter",matches:11,runs:365,average:36.5,strike:121,wickets:1},
+    Kiran:{role:"Batter",matches:10,runs:310,average:31,strike:115,wickets:3},
+    Vijay:{role:"Bowler",matches:12,runs:95,average:13.5,strike:90,wickets:18},
+    Manoj:{role:"Bowler",matches:11,runs:72,average:12,strike:85,wickets:15},
+    Rohan:{role:"Bowler",matches:10,runs:60,average:10,strike:80,wickets:12}
+  };
+
+  const p = stats[name];
+
+  document.getElementById("reportContent").innerHTML = `
+    <div style="margin:20px 0;padding:20px;background:#0a1728;border-radius:9px;">
+      <h3>${name}</h3>
+      <p class="note">Player Role: ${p.role}</p>
+      <table>
+        <tr><th>PERFORMANCE</th><th>RESULT</th></tr>
+        <tr><td>Matches</td><td>${p.matches}</td></tr>
+        <tr><td>Runs</td><td>${p.runs}</td></tr>
+        <tr><td>Batting Average</td><td>${p.average}</td></tr>
+        <tr><td>Strike Rate</td><td>${p.strike}</td></tr>
+        <tr><td>Wickets</td><td>${p.wickets}</td></tr>
+      </table>
+    </div>
+  `;
+}
+
+generatePlayerReport();
+
 
 </script>
 </body>
