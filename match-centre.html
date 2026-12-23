@@ -288,6 +288,7 @@ function renderBBL() {
   `;
 renderPlayerRankings();
  renderPlayerDNA();
+ renderFormPulse();
 }
 
  
@@ -429,7 +430,86 @@ function renderPlayerDNA() {
 
 
 
-function vote(team) {
+function renderFormPulse() {
+    const data = window.bblMatchData;
+
+    const section = document.createElement("section");
+    section.className = "panel";
+    section.style.marginTop = "24px";
+
+    if (!data || !data.players) {
+        section.innerHTML = `
+            <h2>FORM PULSE</h2>
+            <p class="muted">Player match data is not available yet.</p>
+        `;
+        document.getElementById("bblLiveData").appendChild(section);
+        return;
+    }
+
+    const names = Object.keys(data.players).sort();
+
+    section.innerHTML = `
+        <div class="status">ZORVYX ORIGINAL ANALYTICS</div>
+        <h2>FORM PULSE</h2>
+        <p class="muted">Explore a player's match-by-match BBL performance.</p>
+
+        <label for="formPulsePlayer">Select player</label>
+        <select id="formPulsePlayer">
+            ${names.map(name => `<option value="${name.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${name}</option>`).join("")}
+        </select>
+
+        <div id="formPulseStats"></div>
+        <div id="formPulseChart"></div>
+    `;
+
+    document.getElementById("bblLiveData").appendChild(section);
+
+    const selector = section.querySelector("#formPulsePlayer");
+
+    function updatePulse() {
+        const matches = data.players[selector.value] || [];
+        const recent = [...matches].sort((a, b) =>
+            String(a.date).localeCompare(String(b.date))
+        ).slice(-15);
+
+        const totalRuns = matches.reduce((sum, m) => sum + Number(m.runs || 0), 0);
+        const totalWickets = matches.reduce((sum, m) => sum + Number(m.wickets || 0), 0);
+
+        section.querySelector("#formPulseStats").innerHTML = `
+            <div class="grid">
+                <div class="panel"><h3>${matches.length}</h3><p>Matches</p></div>
+                <div class="panel"><h3>${totalRuns}</h3><p>Total runs</p></div>
+                <div class="panel"><h3>${totalWickets}</h3><p>Total wickets</p></div>
+            </div>
+            <p class="muted">Last ${recent.length} matches · Historical data</p>
+        `;
+
+        const maxRuns = Math.max(1, ...recent.map(m => Number(m.runs || 0)));
+
+        section.querySelector("#formPulseChart").innerHTML = `
+            <h3>Recent batting pulse</h3>
+            <div style="display:flex;align-items:end;gap:7px;height:180px;padding:12px 4px;border-bottom:1px solid #526174">
+                ${recent.map(m => {
+                    const runs = Number(m.runs || 0);
+                    const height = Math.max(4, runs / maxRuns * 135);
+                    return `
+                        <div title="${m.date}: ${runs} runs, ${m.wickets || 0} wickets"
+                             style="flex:1;min-width:0;text-align:center">
+                            <div style="font-size:11px;color:#8bdcff">${runs}</div>
+                            <div style="height:${height}px;background:linear-gradient(180deg,#28d7ff,#1765a5);border-radius:5px 5px 0 0"></div>
+                            <div style="font-size:9px;color:#9aa9bb;margin-top:5px">${String(m.date).slice(5)}</div>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+            <p class="muted">Each bar represents runs scored in one match. Hover over a bar for runs and wickets.</p>
+        `;
+    }
+
+    selector.addEventListener("change", updatePulse);
+    updatePulse();
+}
+ function vote(team) {
   document.getElementById("pollResult").textContent =
     "Your demo selection: " + team +
     ". Shared voting is not connected yet.";
@@ -452,6 +532,18 @@ async function loadBBLData() {
     }
 
     bblData = await response.json();
+   try {
+    const matchResponse = await fetch("./bbl-player-match-data.json");
+
+    if (matchResponse.ok) {
+        window.bblMatchData = await matchResponse.json();
+        console.log("ZORVYX Form Pulse data loaded");
+    } else {
+        console.warn("Player match dataset could not be loaded");
+    }
+} catch (matchError) {
+    console.warn("Form Pulse data unavailable:", matchError);
+}
     renderBBL();
 
   } catch (error) {
