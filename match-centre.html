@@ -287,6 +287,7 @@ function renderBBL() {
     </p>
   `;
 renderPlayerRankings();
+ renderPlayerDNA();
 }
 
  
@@ -324,6 +325,108 @@ function renderPlayerRankings() {
 
   document.getElementById("bblLiveData").appendChild(section);
 }
+
+ 
+function renderPlayerDNA() {
+  const players = Object.entries(bblData.players);
+
+  const section = document.createElement("section");
+  section.className = "panel";
+  section.style.marginTop = "24px";
+
+  section.innerHTML = `
+    <div class="status">ZORVYX ORIGINAL ANALYTICS</div>
+    <h2>PLAYER DNA</h2>
+    <p class="muted">Discover an individual player's historical BBL performance fingerprint.</p>
+
+    <label for="dnaPlayer">Select a player</label>
+    <select id="dnaPlayer" style="width:100%;padding:12px;margin:12px 0;background:#10243b;color:white;border:1px solid #31516d;border-radius:8px">
+      <option value="">Choose a player</option>
+      ${players.sort((a,b) => a[0].localeCompare(b[0])).map(([name]) =>
+        `<option value="${name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}">${name}</option>`
+      ).join("")}
+    </select>
+
+    <div id="dnaProfile">
+      <p class="muted">Select a player to generate their performance signature.</p>
+    </div>
+  `;
+
+  document.getElementById("bblLiveData").appendChild(section);
+
+  section.querySelector("#dnaPlayer").addEventListener("change", function() {
+    const player = bblData.players[this.value];
+    const target = section.querySelector("#dnaProfile");
+
+    if (!player) {
+      target.innerHTML = "";
+      return;
+    }
+
+    const runs = Number(player.runs || 0);
+    const balls = Number(player.balls_faced || 0);
+    const wickets = Number(player.wickets || 0);
+    const fours = Number(player.fours || 0);
+    const sixes = Number(player.sixes || 0);
+    const conceded = Number(player.runs_conceded || 0);
+    const bowled = Number(player.balls_bowled || 0);
+    const dismissals = Number(player.dismissals || 0);
+
+    const strikeRate = balls ? runs / balls * 100 : 0;
+    const average = dismissals ? runs / dismissals : 0;
+    const economy = bowled ? conceded / (bowled / 6) : 0;
+
+    const score = value => Math.min(100, Math.max(0, value));
+
+    const dimensions = [
+      ["Run impact", score(runs / 30)],
+      ["Strike rate", score(strikeRate / 2)],
+      ["Boundary impact", score((fours + sixes * 1.5) * 2)],
+      ["Wicket impact", score(wickets * 4)],
+      ["Bowling control", bowled ? score(100 - economy * 8) : 0]
+    ];
+
+    const points = dimensions.map((d, i) => {
+      const angle = -Math.PI / 2 + i * Math.PI * 2 / 5;
+      const radius = d[1] * 1.05;
+      return `${130 + Math.cos(angle) * radius},${130 + Math.sin(angle) * radius}`;
+    }).join(" ");
+
+    target.innerHTML = `
+      <h3>${this.value}</h3>
+
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+        <div class="data-box"><strong>${runs}</strong><p>Total runs</p></div>
+        <div class="data-box"><strong>${wickets}</strong><p>Wickets</p></div>
+        <div class="data-box"><strong>${strikeRate.toFixed(1)}</strong><p>Strike rate</p></div>
+        <div class="data-box"><strong>${average.toFixed(1)}</strong><p>Batting average</p></div>
+        <div class="data-box"><strong>${economy.toFixed(2)}</strong><p>Bowling economy</p></div>
+        <div class="data-box"><strong>${fours} / ${sixes}</strong><p>Fours / Sixes</p></div>
+      </div>
+
+      <h3 style="margin-top:22px">Performance Signature</h3>
+
+      <div style="display:flex;justify-content:center;background:#091625;border-radius:12px;padding:12px">
+        <svg viewBox="0 0 260 260" width="100%" style="max-width:340px">
+          ${[25,50,75,100].map(r => `
+            <polygon points="${Array.from({length:5},(_,i)=>{
+              const a=-Math.PI/2+i*Math.PI*2/5;
+              return `${130+Math.cos(a)*r*1.05},${130+Math.sin(a)*r*1.05}`;
+            }).join(" ")}" fill="none" stroke="#31516d"/>
+          `).join("")}
+          <polygon points="${points}" fill="#16b9df" fill-opacity=".3" stroke="#29d6ff" stroke-width="2"/>
+          ${dimensions.map((d,i)=>{
+            const a=-Math.PI/2+i*Math.PI*2/5;
+            return `<text x="${130+Math.cos(a)*115}" y="${130+Math.sin(a)*115}" fill="#bdeaff" font-size="10" text-anchor="middle">${d[0]}</text>`;
+          }).join("")}
+        </svg>
+      </div>
+
+      <p class="muted">Fingerprint is a visualisation of historical aggregate statistics, not a prediction or verified match-impact score.</p>
+    `;
+  });
+}
+
 
 
 function vote(team) {
