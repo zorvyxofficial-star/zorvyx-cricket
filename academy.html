@@ -160,6 +160,56 @@ footer{
   </div>
  </div>
 
+<h2 class="section-title">Player Comparison</h2>
+
+<div class="card">
+  <p class="note">Compare two academy players using demonstration statistics.</p>
+
+  <div class="two-col">
+    <div>
+      <label for="comparePlayer1">PLAYER ONE</label>
+      <select id="comparePlayer1">
+        <option>Arjun</option>
+        <option>Rahul</option>
+        <option>Kiran</option>
+        <option>Vijay</option>
+        <option>Manoj</option>
+        <option>Rohan</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="comparePlayer2">PLAYER TWO</label>
+      <select id="comparePlayer2">
+        <option>Rahul</option>
+        <option>Arjun</option>
+        <option>Kiran</option>
+        <option>Vijay</option>
+        <option>Manoj</option>
+        <option>Rohan</option>
+      </select>
+    </div>
+  </div>
+
+  <button onclick="compareAcademyPlayers()">COMPARE PLAYERS</button>
+
+  <div id="comparisonResult" style="display:none;margin-top:20px;">
+    <h3>Player Performance Comparison</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>METRIC</th>
+          <th id="comparisonName1">PLAYER ONE</th>
+          <th id="comparisonName2">PLAYER TWO</th>
+        </tr>
+      </thead>
+      <tbody id="comparisonTable"></tbody>
+    </table>
+  </div>
+
+  <p class="note">All figures are fictional demonstration data, not actual academy records.</p>
+</div>
+
  <h2 class="section-title">Performance Reports</h2>
  <div class="card">
   <h3>Monthly Development Report</h3>
@@ -198,6 +248,46 @@ function showPlayer(){
  document.getElementById("playerDetails").innerHTML=
   `<h3>${name}</h3>${details}`;
 }
+  
+function compareAcademyPlayers(){
+  const first = document.getElementById("comparePlayer1").value;
+  const second = document.getElementById("comparePlayer2").value;
+
+  if(first === second){
+    alert("Select two different players.");
+    return;
+  }
+
+  const stats = {
+    Arjun:{matches:12,runs:420,average:42,strike:128,wickets:2,economy:7.2},
+    Rahul:{matches:11,runs:365,average:36.5,strike:121,wickets:1,economy:7.5},
+    Kiran:{matches:10,runs:310,average:31,strike:115,wickets:3,economy:7},
+    Vijay:{matches:12,runs:95,average:13.5,strike:90,wickets:18,economy:5.8},
+    Manoj:{matches:11,runs:72,average:12,strike:85,wickets:15,economy:6.1},
+    Rohan:{matches:10,runs:60,average:10,strike:80,wickets:12,economy:6.4}
+  };
+
+  const a=stats[first];
+  const b=stats[second];
+
+  document.getElementById("comparisonName1").textContent=first;
+  document.getElementById("comparisonName2").textContent=second;
+
+  const metrics=[
+    ["Matches",a.matches,b.matches],
+    ["Runs",a.runs,b.runs],
+    ["Batting Average",a.average,b.average],
+    ["Strike Rate",a.strike,b.strike],
+    ["Wickets",a.wickets,b.wickets],
+    ["Bowling Economy",a.economy,b.economy]
+  ];
+
+  document.getElementById("comparisonTable").innerHTML=
+    metrics.map(row=>`<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td></tr>`).join("");
+
+  document.getElementById("comparisonResult").style.display="block";
+}
+
 </script>
 </body>
 </html>
