@@ -260,17 +260,33 @@ footer{
 
     <div class="battle-box">
     
+
 <div class="select-grid">
   <div class="field">
     <label for="playerSearch1">PLAYER ONE</label>
-    <input type="text" id="playerSearch1"
+    <input
+      type="text"
+      id="playerSearch1"
+      list="iplPlayerList1"
       placeholder="Search IPL player..."
       autocomplete="off"
-      oninput="filterPlayerSearch(1)">
-    <select id="player1" onchange="selectSearchedPlayer(1)">
-      <option value="">Select player</option>
-    </select>
+    >
+    <datalist id="iplPlayerList1"></datalist>
   </div>
+
+  <div class="field">
+    <label for="playerSearch2">PLAYER TWO</label>
+    <input
+      type="text"
+      id="playerSearch2"
+      list="iplPlayerList2"
+      placeholder="Search IPL player..."
+      autocomplete="off"
+    >
+    <datalist id="iplPlayerList2"></datalist>
+  </div>
+</div>
+
 
   <div class="field">
     <label for="playerSearch2">PLAYER TWO</label>
@@ -414,8 +430,8 @@ function setMode(mode){
   document.getElementById("result").style.display="none";
 }
 
-let iplPlayers = [];
 
+let iplPlayers = [];
 
 async function loadIPLPlayers() {
     try {
@@ -423,6 +439,17 @@ async function loadIPLPlayers() {
         if (!response.ok) throw new Error("IPL data unavailable");
 
         iplPlayers = await response.json();
+
+        [1, 2].forEach(n => {
+            const list = document.getElementById("iplPlayerList" + n);
+            list.innerHTML = "";
+
+            iplPlayers.forEach(p => {
+                const option = document.createElement("option");
+                option.value = p.player_name;
+                list.appendChild(option);
+            });
+        });
 
         document.getElementById("dataNotice").textContent =
             `${iplPlayers.length} IPL player records loaded. Historical data only.`;
@@ -434,51 +461,26 @@ async function loadIPLPlayers() {
     }
 }
 
-function filterPlayerSearch(n) {
-    const query = document.getElementById("playerSearch" + n)
+function findSearchedPlayer(n) {
+    const name = document.getElementById("playerSearch" + n)
         .value.trim().toLowerCase();
 
-    const select = document.getElementById("player" + n);
-
-    const matches = iplPlayers.filter(p =>
-        p.player_name.toLowerCase().includes(query) ||
-        (p.name_variants || "").toLowerCase().includes(query)
-    ).slice(0, 50);
-
-    select.innerHTML = '<option value="">Select player</option>';
-
-    matches.forEach(p => {
-        const option = document.createElement("option");
-        option.value = p.player_id;
-        option.textContent = p.player_name;
-        select.appendChild(option);
-    });
-}
-
-function selectSearchedPlayer(n) {
-    const select = document.getElementById("player" + n);
-    if (!select.value) return;
-
-    const player = iplPlayers.find(p => p.player_id === select.value);
-
-    document.getElementById("playerSearch" + n).value =
-        player ? player.player_name : "";
+    return iplPlayers.find(p =>
+        p.player_name.trim().toLowerCase() === name
+    );
 }
 
 function comparePlayers() {
-    const id1 = document.getElementById("player1").value;
-    const id2 = document.getElementById("player2").value;
+    const p1 = findSearchedPlayer(1);
+    const p2 = findSearchedPlayer(2);
 
-    if (id1 === id2) {
-        alert("Please select two different players.");
+    if (!p1 || !p2) {
+        alert("Please select valid players from the suggestions.");
         return;
     }
 
-    const p1 = iplPlayers.find(p => p.player_id === id1);
-    const p2 = iplPlayers.find(p => p.player_id === id2);
-
-    if (!p1 || !p2) {
-        alert("Player statistics are unavailable.");
+    if (p1.player_id === p2.player_id) {
+        alert("Please select two different players.");
         return;
     }
 
@@ -494,20 +496,31 @@ function comparePlayers() {
         ["Economy Rate", "economy_rate"]
     ];
 
-    document.getElementById("comparisonBody").innerHTML =
-        metrics.map(([label, key]) => `
-            <tr>
-                <td>${label}</td>
-                <td>${p1[key] ?? "—"}</td>
-                <td>${p2[key] ?? "—"}</td>
-            </tr>
-        `).join("");
+    const body = document.getElementById("comparisonBody");
+    body.innerHTML = "";
+
+    metrics.forEach(([label, key]) => {
+        const row = document.createElement("tr");
+
+        [label, p1[key] ?? "—", p2[key] ?? "—"].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        body.appendChild(row);
+    });
 
     document.getElementById("resultTitle").textContent =
         `${p1.player_name} vs ${p2.player_name}`;
 
     document.getElementById("result").style.display = "block";
 }
+
+loadIPLPlayers();
+
+
+
 
 loadIPLPlayers();
 
