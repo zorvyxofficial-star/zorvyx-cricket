@@ -249,9 +249,13 @@ footer{
       <p>Select two players to explore our comparison interface.</p>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" id="wplTab" onclick="setMode('WPL')">WPL</button>
-      <button class="tab" id="careerTab" onclick="setMode('Career')">CAREER</button>
+    
+<section id="battle">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">COMPARE THE GAME</div>
+      <h2>PLAYER BATTLE</h2>
+      <p>Compare IPL player performance using historical match data.</p>
     </div>
 
     <div class="battle-box">
@@ -259,34 +263,23 @@ footer{
         <div class="field">
           <label for="player1">PLAYER ONE</label>
           <select id="player1">
-            <option>Smriti Mandhana</option>
-            <option>Harmanpreet Kaur</option>
-            <option>Meg Lanning</option>
-            <option>Ashleigh Gardner</option>
-            <option>Ellyse Perry</option>
-            <option>Shafali Verma</option>
-            <option>Nat Sciver-Brunt</option>
-            <option>Sophie Ecclestone</option>
+            <option>Loading players...</option>
           </select>
         </div>
         <div class="field">
           <label for="player2">PLAYER TWO</label>
           <select id="player2">
-            <option>Harmanpreet Kaur</option>
-            <option>Smriti Mandhana</option>
-            <option>Meg Lanning</option>
-            <option>Ashleigh Gardner</option>
-            <option>Ellyse Perry</option>
-            <option>Shafali Verma</option>
-            <option>Nat Sciver-Brunt</option>
-            <option>Sophie Ecclestone</option>
+            <option>Loading players...</option>
           </select>
         </div>
       </div>
-      <button class="compare-btn" onclick="comparePlayers()">COMPARE PLAYERS</button>
+
+      <button class="compare-btn" onclick="comparePlayers()">
+        COMPARE PLAYERS
+      </button>
 
       <div class="result" id="result">
-        <h3 id="resultTitle">Player Comparison</h3>
+        <h3 id="resultTitle">IPL Player Comparison</h3>
         <table>
           <thead>
             <tr>
@@ -295,14 +288,11 @@ footer{
               <th id="name2">PLAYER TWO</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td>Matches</td><td>Pending data</td><td>Pending data</td></tr>
-            <tr><td>Runs</td><td>Pending data</td><td>Pending data</td></tr>
-            <tr><td>Average</td><td>Pending data</td><td>Pending data</td></tr>
-            <tr><td>Strike Rate</td><td>Pending data</td><td>Pending data</td></tr>
-          </tbody>
+          <tbody id="comparisonBody"></tbody>
         </table>
-        <p class="notice">Live player statistics are not connected yet. Values will appear after a verified data source is integrated.</p>
+        <p class="notice" id="dataNotice">
+          Historical IPL statistics. Not a live feed.
+        </p>
       </div>
     </div>
   </div>
@@ -412,21 +402,84 @@ function setMode(mode){
   document.getElementById("careerTab").classList.toggle("active",mode==="Career");
   document.getElementById("result").style.display="none";
 }
-function comparePlayers(){
-  const p1=document.getElementById("player1").value;
-  const p2=document.getElementById("player2").value;
 
-  if(p1===p2){
-    alert("Please select two different players.");
-    return;
-  }
+let iplPlayers = [];
 
-  document.getElementById("name1").textContent=p1;
-  document.getElementById("name2").textContent=p2;
-  document.getElementById("resultTitle").textContent=
-    p1+" vs "+p2+" — "+currentMode+" Comparison";
-  document.getElementById("result").style.display="block";
+async function loadIPLPlayers() {
+    try {
+        const response = await fetch("./ipl-player-stats.json");
+        if (!response.ok) throw new Error("IPL data unavailable");
+
+        iplPlayers = await response.json();
+
+        ["player1", "player2"].forEach(id => {
+            const select = document.getElementById(id);
+            select.innerHTML = "";
+
+            iplPlayers.forEach(player => {
+                const option = document.createElement("option");
+                option.value = player.player_id;
+                option.textContent = player.player_name;
+                select.appendChild(option);
+            });
+        });
+
+        document.getElementById("dataNotice").textContent =
+            `${iplPlayers.length} IPL player records loaded. Historical data only.`;
+
+    } catch (error) {
+        document.getElementById("dataNotice").textContent =
+            "IPL statistics could not be loaded. Please try again.";
+        console.error(error);
+    }
 }
+
+function comparePlayers() {
+    const id1 = document.getElementById("player1").value;
+    const id2 = document.getElementById("player2").value;
+
+    if (id1 === id2) {
+        alert("Please select two different players.");
+        return;
+    }
+
+    const p1 = iplPlayers.find(p => p.player_id === id1);
+    const p2 = iplPlayers.find(p => p.player_id === id2);
+
+    if (!p1 || !p2) {
+        alert("Player statistics are unavailable.");
+        return;
+    }
+
+    document.getElementById("name1").textContent = p1.player_name;
+    document.getElementById("name2").textContent = p2.player_name;
+
+    const metrics = [
+        ["Matches", "matches"],
+        ["Runs", "runs"],
+        ["Batting Average", "batting_average"],
+        ["Strike Rate", "strike_rate"],
+        ["Wickets", "wickets"],
+        ["Economy Rate", "economy_rate"]
+    ];
+
+    document.getElementById("comparisonBody").innerHTML =
+        metrics.map(([label, key]) => `
+            <tr>
+                <td>${label}</td>
+                <td>${p1[key] ?? "—"}</td>
+                <td>${p2[key] ?? "—"}</td>
+            </tr>
+        `).join("");
+
+    document.getElementById("resultTitle").textContent =
+        `${p1.player_name} vs ${p2.player_name}`;
+
+    document.getElementById("result").style.display = "block";
+}
+
+loadIPLPlayers();
+
 </script>
 
 </body>
