@@ -259,20 +259,31 @@ footer{
     </div>
 
     <div class="battle-box">
-      <div class="select-grid">
-        <div class="field">
-          <label for="player1">PLAYER ONE</label>
-          <select id="player1">
-            <option>Loading players...</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="player2">PLAYER TWO</label>
-          <select id="player2">
-            <option>Loading players...</option>
-          </select>
-        </div>
-      </div>
+    
+<div class="select-grid">
+  <div class="field">
+    <label for="playerSearch1">PLAYER ONE</label>
+    <input type="text" id="playerSearch1"
+      placeholder="Search IPL player..."
+      autocomplete="off"
+      oninput="filterPlayerSearch(1)">
+    <select id="player1" onchange="selectSearchedPlayer(1)">
+      <option value="">Select player</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="playerSearch2">PLAYER TWO</label>
+    <input type="text" id="playerSearch2"
+      placeholder="Search IPL player..."
+      autocomplete="off"
+      oninput="filterPlayerSearch(2)">
+    <select id="player2" onchange="selectSearchedPlayer(2)">
+      <option value="">Select player</option>
+    </select>
+  </div>
+</div>
+
 
       <button class="compare-btn" onclick="comparePlayers()">
         COMPARE PLAYERS
@@ -405,6 +416,7 @@ function setMode(mode){
 
 let iplPlayers = [];
 
+
 async function loadIPLPlayers() {
     try {
         const response = await fetch("./ipl-player-stats.json");
@@ -412,26 +424,45 @@ async function loadIPLPlayers() {
 
         iplPlayers = await response.json();
 
-        ["player1", "player2"].forEach(id => {
-            const select = document.getElementById(id);
-            select.innerHTML = "";
-
-            iplPlayers.forEach(player => {
-                const option = document.createElement("option");
-                option.value = player.player_id;
-                option.textContent = player.player_name;
-                select.appendChild(option);
-            });
-        });
-
         document.getElementById("dataNotice").textContent =
             `${iplPlayers.length} IPL player records loaded. Historical data only.`;
 
     } catch (error) {
         document.getElementById("dataNotice").textContent =
-            "IPL statistics could not be loaded. Please try again.";
+            "IPL statistics could not be loaded.";
         console.error(error);
     }
+}
+
+function filterPlayerSearch(n) {
+    const query = document.getElementById("playerSearch" + n)
+        .value.trim().toLowerCase();
+
+    const select = document.getElementById("player" + n);
+
+    const matches = iplPlayers.filter(p =>
+        p.player_name.toLowerCase().includes(query) ||
+        (p.name_variants || "").toLowerCase().includes(query)
+    ).slice(0, 50);
+
+    select.innerHTML = '<option value="">Select player</option>';
+
+    matches.forEach(p => {
+        const option = document.createElement("option");
+        option.value = p.player_id;
+        option.textContent = p.player_name;
+        select.appendChild(option);
+    });
+}
+
+function selectSearchedPlayer(n) {
+    const select = document.getElementById("player" + n);
+    if (!select.value) return;
+
+    const player = iplPlayers.find(p => p.player_id === select.value);
+
+    document.getElementById("playerSearch" + n).value =
+        player ? player.player_name : "";
 }
 
 function comparePlayers() {
