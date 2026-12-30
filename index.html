@@ -540,7 +540,25 @@ function findSearchedPlayer(n) {
         p.player_name.trim().toLowerCase() === name
     );
 }
+function updatePlayerCard(n) {
+    const input = document.getElementById("playerSearch" + n);
+    const card = document.querySelectorAll(".zorvyx-player-card")[n - 1];
 
+    if (!input || !card) return;
+
+    const name = input.value.trim();
+
+    if (!name) {
+        card.querySelector(".player-art").textContent = n === 1 ? "VK" : "VS";
+        card.querySelector("h3").textContent = "PLAYER " + (n === 1 ? "ONE" : "TWO");
+        return;
+    }
+
+    const initials = name.split(/\s+/).map(word => word[0]).join("").substring(0, 2).toUpperCase();
+
+    card.querySelector(".player-art").textContent = initials;
+    card.querySelector("h3").textContent = name;
+}
 function comparePlayers() {
     const p1 = findSearchedPlayer(1);
     const p2 = findSearchedPlayer(2);
@@ -594,7 +612,13 @@ loadIPLPlayers();
 
 
 loadIPLPlayers();
+document.getElementById("playerSearch1").addEventListener("input", () => {
+    updatePlayerCard(1);
+});
 
+document.getElementById("playerSearch2").addEventListener("input", () => {
+    updatePlayerCard(2);
+});
 </script>
 
 </body>
