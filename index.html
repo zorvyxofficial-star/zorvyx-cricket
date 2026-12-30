@@ -389,14 +389,35 @@ footer{
       <p>Exploring how artificial intelligence can help us understand cricket in new ways.</p>
     </div>
     <div class="insight-box">
-      <h3>INTELLIGENCE MEETS CRICKET</h3>
-      <p>
-        Our goal is to develop intelligent tools for player analysis,
-        performance comparisons and cricket insights using reliable data.
-        This section is currently a concept preview. AI analysis is not
-        connected yet.
-      </p>
+    <h3>ZORVYX PLAYER INTELLIGENCE</h3>
+    <p>Explore historical IPL player performance with data-driven cricket insights.</p>
+
+    <div class="field">
+        <label for="aiPlayerSearch">SELECT IPL PLAYER</label>
+        <input
+            type="text"
+            id="aiPlayerSearch"
+            list="aiPlayerList"
+            placeholder="Search player name..."
+            autocomplete="off"
+        >
+        <datalist id="aiPlayerList"></datalist>
     </div>
+
+    <button type="button" class="compare-btn" onclick="analyseIPLPlayer()">
+        ANALYSE PLAYER
+    </button>
+
+    <div id="aiPlayerResult" style="display:none;">
+        <h3 id="aiPlayerName"></h3>
+        <div id="aiPlayerStats"></div>
+        <div id="aiPlayerSummary"></div>
+    </div>
+
+    <p class="notice">
+        Historical IPL statistics only. Not live data or a prediction.
+    </p>
+</div>
   </div>
 </section>
 
@@ -495,6 +516,7 @@ async function loadIPLPlayers() {
         if (!response.ok) throw new Error("IPL data unavailable");
 
         iplPlayers = await response.json();
+      loadAIPlayerSuggestions();
 
         [1, 2].forEach(n => {
             const list = document.getElementById("iplPlayerList" + n);
@@ -592,6 +614,7 @@ function comparePlayers() {
 }
 
 loadIPLPlayers();
+  
 
 
 
@@ -604,7 +627,85 @@ document.getElementById("playerSearch1").addEventListener("input", () => {
 document.getElementById("playerSearch2").addEventListener("input", () => {
     updatePlayerCard(2);
 });
-</script>
+function loadAIPlayerSuggestions() {
+    const list = document.getElementById("aiPlayerList");
+
+    if (!list || !iplPlayers.length) return;
+
+    list.innerHTML = "";
+
+    iplPlayers.forEach(player => {
+        const option = document.createElement("option");
+        option.value = player.player_name;
+        list.appendChild(option);
+    });
+}
+  function analyseIPLPlayer() {
+    const input = document.getElementById("aiPlayerSearch");
+    const playerName = input.value.trim().toLowerCase();
+
+    const player = iplPlayers.find(p =>
+        p.player_name.trim().toLowerCase() === playerName
+    );
+
+    if (!player) {
+        alert("Please select a valid IPL player from the suggestions.");
+        return;
+    }
+
+    const result = document.getElementById("aiPlayerResult");
+    const stats = document.getElementById("aiPlayerStats");
+    const summary = document.getElementById("aiPlayerSummary");
+
+    document.getElementById("aiPlayerName").textContent =
+        player.player_name;
+
+    const metrics = [
+        ["Squad-listed matches", player.matches],
+        ["Runs", player.runs],
+        ["Batting average", player.batting_average],
+        ["Strike rate", player.strike_rate],
+        ["Wickets", player.wickets],
+        ["Economy rate", player.economy_rate]
+    ];
+
+    stats.innerHTML = "";
+
+    metrics.forEach(([label, value]) => {
+        const item = document.createElement("p");
+        item.textContent = `${label}: ${value ?? "Not available"}`;
+        stats.appendChild(item);
+    });
+
+    let insights = [];
+
+    if (Number(player.runs) > 0) {
+        insights.push(`The player has scored ${player.runs} IPL runs.`);
+    }
+
+    if (Number(player.batting_average) > 0) {
+        insights.push(
+            `The recorded batting average is ${player.batting_average}.`
+        );
+    }
+
+    if (Number(player.strike_rate) > 0) {
+        insights.push(
+            `The recorded strike rate is ${player.strike_rate}.`
+        );
+    }
+
+    if (Number(player.wickets) > 0) {
+        insights.push(
+            `The player has taken ${player.wickets} wickets.`
+        );
+    }
+
+    summary.textContent = insights.join(" ");
+
+    result.style.display = "block";
+}
+</script> 
 
 </body>
 </html>
