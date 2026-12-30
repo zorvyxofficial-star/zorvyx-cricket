@@ -408,6 +408,52 @@ footer{
         ANALYSE PLAYER
     </button>
 
+      <style>
+#aiPlayerResult {
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid #29445f;
+    border-radius: 12px;
+    background: #0b1728;
+}
+
+#aiPlayerStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+}
+
+#aiPlayerStats p {
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #142740;
+    color: #e5edf8;
+}
+
+#aiPlayerSummary {
+    display: grid;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+#aiPlayerSummary p {
+    margin: 0;
+    padding: 11px;
+    border-left: 3px solid #19c8dc;
+    border-radius: 5px;
+    background: #142740;
+    color: #e5edf8;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    #aiPlayerStats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
     <div id="aiPlayerResult" style="display:none;">
         <h3 id="aiPlayerName"></h3>
         <div id="aiPlayerStats"></div>
