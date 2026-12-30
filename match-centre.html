@@ -81,18 +81,27 @@ a.back{color:#26c6e8;text-decoration:none}
  </section>
 
  <h2 class="section-title">Match intelligence</h2>
- <div class="match-layout">
-  <div class="match-card">
-   <div class="status">UPCOMING MATCHES</div>
-   <h3>Match schedule</h3>
-   <p class="muted">Upcoming fixtures, match dates, venues and results will be loaded from our cricket data source.</p>
-  </div>
-  <div class="match-card">
-   <div class="status">RECENT RESULTS</div>
-   <h3>Previous matches</h3>
-   <p class="muted">Review completed matches, scorecards and team performances.</p>
-  </div>
- </div>
+
+<div class="match-layout">
+    <div class="match-card" onclick="openMatchFeature('schedule')"
+         role="button" tabindex="0">
+        <div class="status">UPCOMING MATCHES</div>
+        <h3>Match schedule</h3>
+        <p class="muted">Explore upcoming fixtures, match dates and venues.</p>
+    </div>
+
+    <div class="match-card" onclick="openMatchFeature('results')"
+         role="button" tabindex="0">
+        <div class="status">RECENT RESULTS</div>
+        <h3>Previous matches</h3>
+        <p class="muted">Explore completed matches and historical results.</p>
+    </div>
+</div>
+
+<div id="matchFeaturePanel" class="match-card" style="display:none;">
+    <h3 id="matchFeatureTitle"></h3>
+    <div id="matchFeatureContent"></div>
+</div>
 
  <h2 class="section-title" style="margin-top:30px">Performance analysis</h2>
  <div class="grid">
@@ -557,6 +566,27 @@ async function loadBBLData() {
 }
 
 loadBBLData();
+ function openMatchFeature(feature) {
+    const panel = document.getElementById("matchFeaturePanel");
+    const title = document.getElementById("matchFeatureTitle");
+    const content = document.getElementById("matchFeatureContent");
+
+    panel.style.display = "block";
+
+    if (feature === "schedule") {
+        title.textContent = "Upcoming Match Schedule";
+        content.textContent =
+            "Upcoming fixtures are not connected yet. Verified match schedules will appear here once a data source is connected.";
+    }
+
+    else if (feature === "results") {
+        title.textContent = "Recent Match Results";
+        content.textContent =
+            "Historical match results are available in the BBL Data Centre. Detailed scorecards will be added here.";
+    }
+
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 </script>
 
 </body>
