@@ -640,7 +640,8 @@ function loadAIPlayerSuggestions() {
         list.appendChild(option);
     });
 }
-  function analyseIPLPlayer() {
+ 
+function analyseIPLPlayer() {
     const input = document.getElementById("aiPlayerSearch");
     const playerName = input.value.trim().toLowerCase();
 
@@ -673,38 +674,72 @@ function loadAIPlayerSuggestions() {
 
     metrics.forEach(([label, value]) => {
         const item = document.createElement("p");
-        item.textContent = `${label}: ${value ?? "Not available"}`;
+        item.textContent =
+            `${label}: ${value ?? "Not available"}`;
         stats.appendChild(item);
     });
 
-    let insights = [];
+    summary.innerHTML = "";
 
-    if (Number(player.runs) > 0) {
-        insights.push(`The player has scored ${player.runs} IPL runs.`);
+    const addInsight = (heading, message) => {
+        const item = document.createElement("p");
+        item.textContent = `${heading}: ${message}`;
+        summary.appendChild(item);
+    };
+
+    const average = Number(player.batting_average);
+    const strikeRate = Number(player.strike_rate);
+    const wickets = Number(player.wickets);
+    const economy = Number(player.economy_rate);
+
+    if (Number.isFinite(average) && average > 0) {
+        if (average >= 40) {
+            addInsight("Batting average", "A high historical batting average.");
+        } else if (average >= 30) {
+            addInsight("Batting average", "A solid historical batting average.");
+        } else if (average >= 20) {
+            addInsight("Batting average", "A moderate historical batting average.");
+        } else {
+            addInsight("Batting average", "The historical average is relatively low.");
+        }
     }
 
-    if (Number(player.batting_average) > 0) {
-        insights.push(
-            `The recorded batting average is ${player.batting_average}.`
-        );
+    if (Number.isFinite(strikeRate) && strikeRate > 0) {
+        if (strikeRate >= 150) {
+            addInsight("Scoring rate", "A high historical scoring rate.");
+        } else if (strikeRate >= 130) {
+            addInsight("Scoring rate", "A positive historical scoring rate.");
+        } else if (strikeRate >= 110) {
+            addInsight("Scoring rate", "A moderate historical scoring rate.");
+        } else {
+            addInsight("Scoring rate", "The historical scoring rate is relatively low.");
+        }
     }
 
-    if (Number(player.strike_rate) > 0) {
-        insights.push(
-            `The recorded strike rate is ${player.strike_rate}.`
-        );
+    if (Number.isFinite(wickets) && wickets > 0) {
+        addInsight("Bowling contribution", `Recorded ${wickets} IPL wickets.`);
+
+        if (Number.isFinite(economy) && economy > 0) {
+            if (economy <= 6.5) {
+                addInsight("Economy rate", "A low historical runs-conceded rate.");
+            } else if (economy <= 8) {
+                addInsight("Economy rate", "A moderate historical runs-conceded rate.");
+            } else {
+                addInsight("Economy rate", "A relatively high historical runs-conceded rate.");
+            }
+        }
+    } else {
+        addInsight("Bowling contribution", "No wickets are recorded in this dataset.");
     }
 
-    if (Number(player.wickets) > 0) {
-        insights.push(
-            `The player has taken ${player.wickets} wickets.`
-        );
-    }
-
-    summary.textContent = insights.join(" ");
+    addInsight(
+        "Data limitation",
+        "These assessments use career aggregates. They do not measure match-to-match consistency or predict future performance."
+    );
 
     result.style.display = "block";
 }
+
 </script> 
 
 </body>
